@@ -131,7 +131,54 @@ const CARD_CONFIG = {
  function setMusicVolume(){const volume=voice.paused?.16:.045;music.volume=volume;if(master&&audioContext)master.gain.setTargetAtTime(musicOn?volume:0,audioContext.currentTime,.15)}
  function note(){if(!musicOn||!audioContext)return;const notes=[523.25,659.25,783.99,659.25,587.33,698.46,880,698.46,523.25,659.25,783.99,987.77,880,783.99,659.25,587.33];const osc=audioContext.createOscillator(),gain=audioContext.createGain();osc.type='sine';osc.frequency.value=notes[melodyStep++%notes.length];gain.gain.setValueAtTime(0,audioContext.currentTime);gain.gain.linearRampToValueAtTime(.38,audioContext.currentTime+.03);gain.gain.exponentialRampToValueAtTime(.001,audioContext.currentTime+1.8);osc.connect(gain);gain.connect(master);osc.start();osc.stop(audioContext.currentTime+1.9);osc.onended=()=>{osc.disconnect();gain.disconnect()}}
  function musicUI(){$('music').classList.toggle('on',musicOn);$('music').setAttribute('aria-pressed',String(musicOn));$('music').setAttribute('aria-label',musicOn?'关闭背景音乐':'开启背景音乐')}
- $('music').onclick=async()=>{const request=++musicRequest;if(musicOn){musicOn=false;music.pause();clearInterval(musicTimer);setMusicVolume();musicUI();return}musicOn=true;musicUI();try{if(config.musicUrl){setMusicVolume();await music.play();if(request!==musicRequest)music.pause()}else{if(!audioContext){audioContext=new(window.AudioContext||window.webkitAudioContext)();master=audioContext.createGain();master.connect(audioContext.destination)}await audioContext.resume();if(request!==musicRequest)return;setMusicVolume();note();musicTimer=setInterval(note,700)}}catch{if(request===musicRequest){musicOn=false;musicUI();toast('音乐暂时无法播放，请检查音频地址后重试')}}};
+ const musicKey='birthday-bgm:'+location.pathname.replace(/index\.html$/,'');
+ let preference=null;
+ try{preference=localStorage.getItem(musicKey)}catch{}
+ function rememberMusic(value){
+   preference=value;
+   try{localStorage.setItem(musicKey,value)}catch{}
+ }
+ async function resumeMusic(){
+   if(!musicOn)return;
+   const request=++musicRequest;
+   try{
+     if(config.musicUrl){
+       setMusicVolume();
+       if(music.paused)await music.play();
+     }else{
+       if(!audioContext){
+         audioContext=new(window.AudioContext||window.webkitAudioContext)();
+         master=audioContext.createGain();
+         master.connect(audioContext.destination);
+       }
+       if(audioContext.state!=='running')await audioContext.resume();
+       if(request!==musicRequest||!musicOn)return;
+       setMusicVolume();
+       if(musicTimer===null){note();musicTimer=setInterval(note,700)}
+     }
+   }catch{
+     if(request===musicRequest && !document.hidden)toast('轻点页面可再次尝试播放音乐');
+   }
+ }
+ function enableMusic(){
+   musicOn=true;rememberMusic('on');musicUI();resumeMusic();
+ }
+ $('music').onclick=()=>{
+   if(!musicOn){enableMusic();return}
+   rememberMusic('off');musicOn=false;++musicRequest;music.pause();
+   clearInterval(musicTimer);musicTimer=null;setMusicVolume();musicUI();
+ };
+ function restoreMusic(){
+   if(!document.hidden && musicOn)resumeMusic();
+ }
+ document.addEventListener('visibilitychange',restoreMusic);
+ window.addEventListener('pageshow',restoreMusic);
+ document.addEventListener('click',event=>{
+   if(event.target.closest('#music')||preference==='off')return;
+   if(!musicOn)enableMusic();
+   else if(config.musicUrl?music.paused:audioContext?.state!=='running')resumeMusic();
+ },true);
+ if(preference==='on'){musicOn=true;musicUI();resumeMusic()}
  $('restart').onclick=()=>{phase='wish';progress=0;photoIndex=0;opened=false;holding=false;cancelAnimationFrame(frame);frame=0;document.documentElement.style.setProperty('--out',1);$('wish').classList.remove('morph');document.querySelector('.cake').classList.remove('extinguished');document.querySelector('.cake').setAttribute('aria-label','三层生日蛋糕，三支点燃的蜡烛');$('gift-screen').classList.remove('opened');$('gift').disabled=false;$('make-wish').hidden=false;blow.hidden=true;blow.disabled=false;$('wish-title').textContent='今天，为你点亮';$('wish-description').textContent='闭上眼睛，把心愿轻轻藏好。';$('blow-tip').textContent='这一刻，所有美好都与你有关';$('gift-title').textContent='心愿已悄悄寄出';$('gift-description').textContent='还有一份小小的心意，想交给你。';$('voice-status').textContent='轻触礼物盒，拆开惊喜';$('voice-controls').hidden=true;$('to-photos').hidden=true;voice.pause();voice.currentTime=0;document.querySelector('.letter').scrollTop=0;show(0)};
 })();
 </script>
