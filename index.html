@@ -128,7 +128,7 @@ const CARD_CONFIG = {
      setMusicVolume();
      if(music.paused)await music.play();
    }catch{
-     if(request===musicRequest && !document.hidden)toast('轻点页面可再次尝试播放音乐');
+     // A later user gesture can retry playback silently.
    }
  }
  function enableMusic(){
