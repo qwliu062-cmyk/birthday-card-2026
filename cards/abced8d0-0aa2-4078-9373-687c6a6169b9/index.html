@@ -139,6 +139,13 @@ const CARD_CONFIG = {
 .hearth-mantel{background:#f6e1d2;border-color:#d8b6a0}
 .hearth-base{background:#edceba;border-color:#d7b19a}
 @media(max-width:360px){#wish .christmas-hearth{width:91px;height:128px;right:-22px}#wish .cake{margin-left:0;transform:scale(.72)}#wish .holiday-fir{width:110px;left:-23px}}
+</style><style>
+/* Keep the main cake anchored and stagger the two side decorations. */
+#wish .holiday-fir{width:clamp(92px,24vw,134px);left:-16px;bottom:calc(50% - 127px)}
+#wish .visual::after{left:8px;top:calc(50% + 106px);transform:scale(.8);transform-origin:left bottom}
+#wish .christmas-hearth{right:-18px;bottom:calc(50% - 71px);transform:scale(.82);transform-origin:right bottom}
+#wish .christmas-hearth::after{content:"";position:absolute;left:-6%;right:-6%;bottom:-4px;height:7px;border-radius:50%;background:#ab81802b;z-index:-1}
+@media(max-height:650px){#wish .christmas-hearth{bottom:calc(50% - 84px);transform:scale(.72)}#wish .holiday-fir{bottom:calc(50% - 111px)}#wish .visual::after{top:calc(50% + 90px)}}
 </style></head>
 <body>
 <main class="card">
